@@ -18,7 +18,6 @@ export const analyzeResume = async (req, res) => {
 
     let resumeText = "";
 
-    // Extract text from all pages
     for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
       const page = await pdf.getPage(pageNum);
       const content = await page.getTextContent();
@@ -26,7 +25,6 @@ export const analyzeResume = async (req, res) => {
       const pageText = content.items.map(item => item.str).join(" ");
       resumeText += pageText + "\n";
     }
-
 
     resumeText = resumeText
       .replace(/\s+/g, " ")
@@ -54,13 +52,11 @@ Return strictly JSON:
       }
     ];
 
-
     const aiResponse = await askAi(messages)
 
     const parsed = JSON.parse(aiResponse);
 
     fs.unlinkSync(filepath)
-
 
     res.json({
       role: parsed.role,
@@ -80,7 +76,6 @@ Return strictly JSON:
     return res.status(error.statusCode || 500).json({ message: error.message || "Resume analysis failed." });
   }
 };
-
 
 export const generateQuestion = async (req, res) => {
   try {
@@ -134,7 +129,6 @@ export const generateQuestion = async (req, res) => {
     }
 
     const messages = [
-
       {
         role: "system",
         content: `
@@ -161,25 +155,21 @@ Question 3 → medium
 Question 4 → medium  
 Question 5 → hard  
 
-Make questions based on the candidate’s role, experience,interviewMode, projects, skills, and resume details.
+Make questions based on the candidate's role, experience,interviewMode, projects, skills, and resume details.
 `
-      }
-      ,
+      },
       {
         role: "user",
         content: userPrompt
       }
     ];
 
-
     const aiResponse = await askAi(messages)
 
     if (!aiResponse || !aiResponse.trim()) {
-           
       return res.status(500).json({
         message: "AI returned empty response."
       });
-
     }
 
     const questionsArray = aiResponse
@@ -189,7 +179,6 @@ Make questions based on the candidate’s role, experience,interviewMode, projec
       .slice(0, 5);
 
     if (questionsArray.length === 0) {
-      
       return res.status(500).json({
         message: "AI failed to generate questions."
       });
@@ -223,7 +212,6 @@ Make questions based on the candidate’s role, experience,interviewMode, projec
   }
 }
 
-
 export const submitAnswer = async (req, res) => {
   try {
     const { interviewId, questionIndex, answer, timeTaken } = req.body
@@ -231,7 +219,6 @@ export const submitAnswer = async (req, res) => {
     const interview = await Interview.findById(interviewId)
     const question = interview.questions[questionIndex]
 
-    // If no answer
     if (!answer) {
       question.score = 0;
       question.feedback = "You did not submit an answer.";
@@ -244,7 +231,6 @@ export const submitAnswer = async (req, res) => {
       });
     }
 
-    // If time exceeded
     if (timeTaken > question.timeLimit) {
       question.score = 0;
       question.feedback = "Time limit exceeded. Answer not evaluated.";
@@ -256,7 +242,6 @@ export const submitAnswer = async (req, res) => {
         feedback: question.feedback
       });
     }
-
 
     const messages = [
       {
@@ -301,8 +286,7 @@ Return ONLY valid JSON in this format:
   "feedback": "short human feedback"
 }
 `
-      }
-      ,
+      },
       {
         role: "user",
         content: `
@@ -312,9 +296,7 @@ Answer: ${answer}
       }
     ];
 
-
     const aiResponse = await askAi(messages)
-
 
     const parsed = JSON.parse(aiResponse);
 
@@ -326,15 +308,12 @@ Answer: ${answer}
     question.feedback = parsed.feedback;
     await interview.save();
 
-
     return res.status(200).json({feedback :parsed.feedback})
   } catch (error) {
     console.error("Submit answer error:", error);
     return res.status(error.statusCode || 500).json({ message: error.message || "Failed to evaluate answer." });
-
   }
 }
-
 
 export const finishInterview = async (req,res) => {
   try {
@@ -398,7 +377,6 @@ export const finishInterview = async (req,res) => {
   }
 }
 
-
 export const getMyInterviews = async (req,res) => {
   try {
     const interviews = await Interview.find({userId:req.userId})
@@ -420,6 +398,9 @@ export const getInterviewReport = async (req,res) => {
       return res.status(404).json({ message: "Interview not found" });
     }
 
+    if (interview.userId.toString() !== req.userId) {
+      return res.status(403).json({ message: "You are not authorized to view this report." });
+    }
 
     const totalQuestions = interview.questions.length;
 
@@ -456,7 +437,3 @@ export const getInterviewReport = async (req,res) => {
     return res.status(500).json({message:`failed to find currentUser Interview report ${error}`})
   }
 }
-
-
-
-

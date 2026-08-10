@@ -11,8 +11,8 @@ const buildAiError = (error) => {
     let statusCode = 502;
 
     if (error?.message === "AI returned empty response.") {
-        message = "AI quota exceeded.";
-        statusCode = 429;
+        message = "AI service returned an empty response. Please try again.";
+        statusCode = 502;
     } else if (status === 401 || status === 403) {
         message = "AI authentication failed.";
         statusCode = 502;
@@ -20,14 +20,14 @@ const buildAiError = (error) => {
         message = "AI quota exceeded.";
         statusCode = 429;
     } else if (status === 400) {
-        message = "AI quota exceeded.";
-        statusCode = 429;
+        message = "AI request was invalid.";
+        statusCode = 400;
     } else if ([500, 502, 503, 504].includes(status)) {
-        message = "AI quota exceeded.";
-        statusCode = 429;
+        message = "AI service is temporarily unavailable. Please try again.";
+        statusCode = 502;
     } else if (error?.code && ["ECONNABORTED", "ECONNRESET", "ENOTFOUND", "ETIMEDOUT"].includes(error.code)) {
-        message = "AI quota exceeded.";
-        statusCode = 429;
+        message = "AI service is unreachable. Please check your connection and try again.";
+        statusCode = 503;
     }
 
     const normalizedError = new Error(message);
