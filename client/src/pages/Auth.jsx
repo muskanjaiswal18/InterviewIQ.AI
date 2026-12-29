@@ -16,9 +16,8 @@ function Auth({isModel = false}) {
         try {
             const response = await signInWithPopup(auth,provider)
             let User = response.user
-            let name = User.displayName
-            let email = User.email
-            const result = await axios.post(ServerUrl + "/api/auth/google" , {name , email} , {withCredentials:true})
+            const idToken = await User.getIdToken()
+            const result = await axios.post(ServerUrl + "/api/auth/google" , {idToken} , {withCredentials:true})
             dispatch(setUserData(result.data))
             
 

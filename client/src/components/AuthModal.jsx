@@ -35,12 +35,10 @@ function AuthModal({ onClose }) {
     try {
       const response = await signInWithPopup(auth, provider);
       const user = response.user;
+      const idToken = await user.getIdToken();
       const result = await axios.post(
         `${ServerUrl}/api/auth/google`,
-        {
-          name: user.displayName,
-          email: user.email,
-        },
+        { idToken },
         { withCredentials: true }
       );
 

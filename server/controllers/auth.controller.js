@@ -1,17 +1,32 @@
+import { initializeApp } from "firebase-admin/app"
+import { getAuth } from "firebase-admin/auth"
+
+initializeApp({ projectId: "interviewagent-ai" })
+
 import genToken from "../config/token.js"
 import User from "../models/user.model.js"
 import bcrypt from "bcryptjs"
 
 export const googleAuth = async (req, res) => {
   try {
-    const { name, email } = req.body;
-    let user = await User.findOne({ email });
+    const { idToken } = req.body;
 
+    let decoded;
+    try {
+      decoded = await getAuth().verifyIdToken(idToken);
+    } catch (error) {
+      console.log(error);
+      return res.status(401).json({ message: "Invalid Google sign-in" });
+    }
+
+    const { email, name, email_verified } = decoded;
+    if (!email || !email_verified) {
+      return res.status(401).json({ message: "Email not verified" });
+    }
+
+    let user = await User.findOne({ email });
     if (!user) {
-      user = await User.create({
-        name,
-        email,
-      });
+      user = await User.create({ name: name || email, email });
     }
 
     const token = await genToken(user._id);
@@ -22,9 +37,13 @@ export const googleAuth = async (req, res) => {
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
-    return res.status(200).json(user);
+    const userResponse = user.toObject();
+    delete userResponse.password;
+
+    return res.status(200).json(userResponse);
   } catch (error) {
-    return res.status(500).json({ message: `Google auth error ${error}` });
+    console.log(error);
+    return res.status(500).json({ message: "Google sign-in failed" });
   }
 };
 
