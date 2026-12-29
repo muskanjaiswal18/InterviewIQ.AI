@@ -3,22 +3,28 @@ import User from "../models/user.model.js";
 import razorpay from "../services/razorpay.service.js";
 import crypto from "crypto"
 
-export const createOrder = async (req,res) => {
-    try {
-        const {planId, amount, credits} = req.body;
-          if (!amount || !credits) {
-      return res.status(400).json({ message: "Invalid plan data" });
+const PLANS = {
+  basic: { amount: 100, credits: 150 },
+  pro: { amount: 500, credits: 650 },
+};
+
+export const createOrder = async (req, res) => {
+  try {
+    const { planId } = req.body;
+
+    if (!Object.hasOwn(PLANS, planId)) {
+      return res.status(400).json({ message: "Invalid plan" });
     }
 
-     const options = {
-      amount: amount * 100, // convert to paise
+    const { amount, credits } = PLANS[planId];
+
+    const order = await razorpay.orders.create({
+      amount: amount * 100, // paise
       currency: "INR",
       receipt: `receipt_${Date.now()}`,
-    };
+    });
 
-    const order = await razorpay.orders.create(options)
-
-     await Payment.create({
+    await Payment.create({
       userId: req.userId,
       planId,
       amount,
@@ -28,12 +34,11 @@ export const createOrder = async (req,res) => {
     });
 
     return res.json(order);
-
-    
-    } catch (error) {
-         return res.status(500).json({message:`failed to create Razorpay order ${error}`})
-    }
-}
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({ message: "Failed to create Razorpay order" });
+  }
+};
 
 
 export const verifyPayment = async (req,res) => {
