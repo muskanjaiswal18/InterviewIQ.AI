@@ -17,10 +17,10 @@ function Pricing() {
       id: "free",
       name: "Free",
       price: "₹0",
-      credits: 100,
+      credits: 200,
       description: "Perfect for beginners starting interview preparation.",
       features: [
-        "100 AI Interview Credits",
+        "200 AI Interview Credits",
         "Basic Performance Report",
         "Voice Interview Access",
         "Limited History Tracking",

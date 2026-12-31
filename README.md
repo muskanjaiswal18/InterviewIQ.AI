@@ -33,7 +33,7 @@ An AI-powered mock interview platform built with the MERN stack. Practice HR and
 
 | Plan | Price | Credits |
 | --- | --- | --- |
-| Free | Rs. 0 | 100 |
+| Free | Rs. 0 | 200 |
 | Starter Pack | Rs. 100 | 150 |
 | Pro Pack | Rs. 500 | 650 |
 
