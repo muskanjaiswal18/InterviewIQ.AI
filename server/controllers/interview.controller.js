@@ -52,9 +52,15 @@ Return strictly JSON:
       }
     ];
 
-    const aiResponse = await askAi(messages)
+    let parsed = null;
 
-    const parsed = JSON.parse(aiResponse);
+    for (let attempt = 1; attempt <= 3 && !parsed; attempt++) {
+      parsed = parseEvaluation(await askAi(messages));
+    }
+
+    if (!parsed) {
+      return res.status(502).json({ message: "Could not evaluate the answer. Please try again." });
+    }
 
     fs.unlinkSync(filepath)
 
@@ -226,6 +232,17 @@ Make questions based on the candidate's role, experience,interviewMode, projects
   }
 }
 
+const parseEvaluation = (text = "") => {
+  try {
+    const data = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
+    const keys = ["confidence", "communication", "correctness", "finalScore"];
+    const valid = keys.every(k => typeof data[k] === "number" && data[k] >= 0 && data[k] <= 10);
+    return valid && typeof data.feedback === "string" ? data : null;
+  } catch {
+    return null;
+  }
+};
+
 export const submitAnswer = async (req, res) => {
   try {
     const { interviewId, questionIndex, answer, timeTaken } = req.body
@@ -283,7 +300,8 @@ finalScore = average of confidence, communication, and correctness (rounded to n
 
 Feedback Rules:
 - Write natural human feedback.
-- 10 to 15 words only.
+- 30 to 50 words.
+- First say what was good, then say clearly what to improve.
 - Sound like real interview feedback.
 - Can suggest improvement if needed.
 - Do NOT repeat the question.

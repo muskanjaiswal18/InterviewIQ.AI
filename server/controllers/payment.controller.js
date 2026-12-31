@@ -5,7 +5,7 @@ import crypto from "crypto"
 
 const PLANS = {
   basic: { amount: 100, credits: 300 },
-  pro: { amount: 500, credits: 650 },
+  pro: { amount: 500, credits: 1800 },
 };
 
 export const createOrder = async (req, res) => {
