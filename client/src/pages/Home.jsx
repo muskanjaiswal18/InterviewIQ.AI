@@ -12,7 +12,7 @@ import {
 import { HiSparkles } from "react-icons/hi";
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
-import AuthModel from '../components/AuthModel';
+import AuthModal from '../components/AuthModal';
 import hrImg from "../assets/HR.png";
 import techImg from "../assets/tech.png";
 import confidenceImg from "../assets/confi.png";
@@ -304,7 +304,7 @@ function Home() {
         </div>
       </div>
 
-      {showAuth && <AuthModel onClose={() => setShowAuth(false)} />}
+      {showAuth && <AuthModal onClose={() => setShowAuth(false)} />}
 
         <Footer/>
 

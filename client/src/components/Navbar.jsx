@@ -9,7 +9,7 @@ import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { ServerUrl } from '../App';
 import { setUserData } from '../redux/userSlice';
-import AuthModel from './AuthModel';
+import AuthModal from './AuthModal';
 function Navbar() {
     const {userData} = useSelector((state)=>state.user)
     const [showCreditPopup,setShowCreditPopup] = useState(false)
@@ -101,7 +101,7 @@ function Navbar() {
 
         </motion.div>
 
-        {showAuth && <AuthModel onClose={()=>setShowAuth(false)}/>}
+        {showAuth && <AuthModal onClose={()=>setShowAuth(false)}/>}
       
     </div>
   )
