@@ -31,10 +31,10 @@ function Pricing() {
       id: "basic",
       name: "Starter Pack",
       price: "₹100",
-      credits: 150,
+      credits: 300,
       description: "Great for focused practice and skill improvement.",
       features: [
-        "150 AI Interview Credits",
+        "300 AI Interview Credits",
         "Detailed Feedback",
         "Performance Analytics",
         "Full Interview History",

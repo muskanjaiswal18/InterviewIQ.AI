@@ -4,7 +4,7 @@ import razorpay from "../services/razorpay.service.js";
 import crypto from "crypto"
 
 const PLANS = {
-  basic: { amount: 100, credits: 150 },
+  basic: { amount: 100, credits: 300 },
   pro: { amount: 500, credits: 650 },
 };
 
